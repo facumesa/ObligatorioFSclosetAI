@@ -30,9 +30,7 @@ El **documento principal de la aplicación sería el outfit**.
 Ejemplo:
 
 ## Casual Beige
-
-- **Estilo:** Casual
-- **Ocasión:** Universidad
+- **Descripcion:** Outfit para el dia a dia
 - **Temporada:** Otoño
 - **Imagen:** foto del outfit
 - **Prendas:**
