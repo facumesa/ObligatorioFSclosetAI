@@ -3,7 +3,8 @@ const {
     findOutfit,
     createOutfit,
     deleteOutfit,
-    updateOutfit
+    updateOutfit,
+    getOutfitsPaginated
 } = require("../models/outfit.model");
 
 const { findPrenda } = require("../models/prendas.model");
@@ -11,10 +12,11 @@ const { findPrenda } = require("../models/prendas.model");
 const { findCategoria } = require("../models/categoria.model");
 
 const getOutfitsController = (req, res) => {
-    const { id: userId } = req.user;
+    const { id } = req.user;
+    const page = parseInt(req.query.page) || 1;
+    const limit = parseInt(req.query.limit) || 5;
 
-    const outfits = getOutfits(userId);
-
+    const outfits = getOutfitsPaginated(id, page, limit)
     res.status(200).json(outfits);
 };
 

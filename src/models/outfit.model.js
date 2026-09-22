@@ -33,6 +33,31 @@ const outfits = [
 
 const getOutfits = (userId) => outfits.filter(o => (o.userId == userId));
 
+const getOutfitsPaginated = (userId, page, limit) => {
+    // 1) outfits del usuario
+    const userOutfits = outfits.filter((o) => o.userId == userId);
+
+    // 2) Cuantas tareas tiene en total y cuantas paginas se obtienen con el limite definido
+    const total = userOutfits.length;
+    const totalPages = Math.ceil(total / limit)
+
+    // 3) offset => cuantas tareas nos saltamos antes de esta pagina
+    const start = (page - 1) * limit;
+    const end = start + limit;
+
+    // 4)Cortar solo lo que es de la pagina pedida
+    const data = userOutfits.slice(start, end);
+
+    // 5)devolver la informacion
+    return {
+        data,
+        page,
+        limit,
+        total,
+        totalPages
+    }
+}
+
 const findOutfit = (id, userId) =>
     outfits.find((o) => o.id == id && o.userId == userId);
 
@@ -96,5 +121,6 @@ module.exports = {
     findOutfit,
     createOutfit,
     deleteOutfit,
-    updateOutfit
+    updateOutfit,
+    getOutfitsPaginated
 };
