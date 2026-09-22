@@ -2,11 +2,11 @@ const express = require("express");
 const authRouter = express.Router();
 const { postAuthLogin, postAuthSignup } = require("../controllers/auth.controller")
 const payloadMiddleWare = require("../middlewares/payload.middleware");
-const { signupSchema, loginSchema } = require("../models/schemas/auth.schema");
+const { signupValidation, loginValidation } = require("./validations/user.validation");
 
 
-authRouter.post("/signup", payloadMiddleWare(signupSchema) ,postAuthSignup);
-authRouter.post("/login", payloadMiddleWare(loginSchema), postAuthLogin);
+authRouter.post("/signup", payloadMiddleWare(signupValidation) ,postAuthSignup);
+authRouter.post("/login", payloadMiddleWare(loginValidation), postAuthLogin);
 
 
 module.exports = authRouter;

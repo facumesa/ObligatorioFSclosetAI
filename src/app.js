@@ -9,7 +9,17 @@ const privateRouter = require("./routes/private.router");
 const authRouter = require("./routes/auth.router");
 const { generalLimiter } = require("./middlewares/rateLimit.middleware");
 const authMiddleWare = require("./middlewares/auth.middleware");
+const connectMongoDB = require("./models/mongo.client")
 
+
+(async () =>{
+  try {
+    await connectMongoDB();
+  } catch (error) {
+    console.log("Ocurrió un error", error);
+    process.exit();
+  }
+})
 
 app.use(express.json());
 app.use(morgan("dev"));

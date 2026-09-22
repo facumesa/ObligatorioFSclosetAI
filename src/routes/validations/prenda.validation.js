@@ -3,7 +3,7 @@ const tiposPrenda = require("../../utils/tiposPrenda");
 const temporadas = require("../../utils/temporadas");
 
 
-const prendaSchema = Joi.object({
+const prendaValidation = Joi.object({
     nombre: Joi.string().min(3).max(20).required(),
     tipo: Joi.string().valid(...tiposPrenda).required(),
     color: Joi.string().min(3).max(10).required(),
@@ -14,4 +14,4 @@ const prendaSchema = Joi.object({
 
 });
 
-module.exports = prendaSchema;
+module.exports = prendaValidation;

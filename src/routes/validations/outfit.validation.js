@@ -2,7 +2,7 @@ const Joi = require("joi");
 const temporadas = require("../../utils/temporadas");
 
 
-const outfitSchema = Joi.object({
+const outfitValidation = Joi.object({
     nombre: Joi.string().min(3).max(20).required(),
     descripcion: Joi.string().max(100).optional(),
     temporada: Joi.string().valid(...temporadas).required(),
@@ -11,4 +11,4 @@ const outfitSchema = Joi.object({
     favorito: Joi.boolean().required()
 });
 
-module.exports = outfitSchema;
+module.exports = outfitValidation;
