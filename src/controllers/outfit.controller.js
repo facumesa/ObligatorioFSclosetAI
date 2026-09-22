@@ -5,85 +5,85 @@ const {
     deleteOutfit,
     updateOutfit,
     getOutfitsPaginated
-} = require("../models/outfit.model");
+} = require("../repositories/outfit.repository");
 
-const { findPrenda } = require("../models/prendas.model");
+const { findPrenda } = require("../repositories/prenda.repository");
+const { findCategoria } = require("../repositories/categoria.repository");
 
-const { findCategoria } = require("../models/categoria.model");
-
-const getOutfitsController = (req, res) => {
-    const { id } = req.user;
+const getOutfitsController = async (req, res) => {
+    const { id: userId } = req.user;
     const page = parseInt(req.query.page) || 1;
     const limit = parseInt(req.query.limit) || 5;
 
-    const outfits = getOutfitsPaginated(id, page, limit)
-    res.status(200).json(outfits);
+    try {
+        const outfits = await getOutfitsPaginated(userId, page, limit);
+        res.status(200).json(outfits);
+
+    } catch (error) {
+        res.status(500).json({ message: "Ha ocurrido un error: ", error });
+    }
 };
 
-
-const getOutfitController = (req, res) => {
+const getOutfitController = async (req, res) => {
     const outfitId = req.params.id;
     const { id: userId } = req.user;
 
-    const outfit = findOutfit(outfitId, userId);
+    const outfit = await findOutfit(outfitId, userId);
 
-    if (!outfit) {
-        return res.status(404).json({
-            message: `No se ha encontrado el outfit con id: ${outfitId}`
-        });
+    if (outfit) {
+        res.status(200).json(outfit);
+        return;
     }
 
-    res.status(200).json(outfit);
+    res.status(404).json({
+        message: `No se ha encontrado el outfit con id: ${outfitId}`
+    });
 };
 
-const postOutfitController = (req, res) => {
+const postOutfitController = async (req, res) => {
+    const { body } = req;
     const { id: userId } = req.user;
 
-    const {
-        nombre,
-        descripcion,
-        temporada,
-        categoriaId,
-        prendas,
-        favorito
-    } = req.body;
-
-    const categoria = findCategoria(categoriaId);
+    const categoria = await findCategoria(body.categoriaId);
 
     if (!categoria) {
         return res.status(400).json({
-            message: "La categoría seleccionada no existe"
+            message: "La categoria indicada no existe"
         });
     }
 
-    const prendasValidas = prendas.every(
-        (prendaId) => findPrenda(prendaId, userId)
+    const prendasValidas = await Promise.all(
+        body.prendas.map((prendaId) => findPrenda(prendaId, userId))
     );
 
-    if (!prendasValidas) {
+    if (prendasValidas.some((prenda) => !prenda)) {
         return res.status(400).json({
             message: "Una o más prendas no existen o no pertenecen al usuario"
         });
     }
 
-    const nuevoOutfit = createOutfit(
-        nombre,
-        descripcion,
-        temporada,
-        categoriaId,
-        prendas,
-        favorito,
+    await createOutfit(
+        body.nombre,
+        body.descripcion,
+        body.temporada,
+        body.categoriaId,
+        body.prendas,
+        body.favorito,
         userId
     );
 
-    res.status(201).json(nuevoOutfit);
+    res.status(201).json({
+        message: "Outfit creado correctamente"
+    });
 };
 
-const deleteOutfitController = (req, res) => {
+const deleteOutfitController = async (req, res) => {
     const outfitId = req.params.id;
     const { id: userId } = req.user;
-    const eliminada = deleteOutfit(outfitId, userId);
-    if (!eliminada) {
+
+    const eliminado = await deleteOutfit(outfitId, userId);
+
+    if (eliminado.deletedCount === 0) {
         return res.status(404).json({
             message: `No se ha encontrado el outfit con id: ${outfitId}`
         });
@@ -94,40 +94,43 @@ const deleteOutfitController = (req, res) => {
     });
 };
 
-const putOutfitController = (req, res) => {
+const putOutfitController = async (req, res) => {
     const outfitId = req.params.id;
     const { id: userId } = req.user;
     const { body } = req;
 
-    let outfit = findOutfit(outfitId, userId);
+    if (body.categoriaId !== undefined) {
+        const categoria = await findCategoria(body.categoriaId);
 
-    if (!outfit) {
-        return res.status(404).json({
-            message: `No se ha encontrado el outfit con id: ${outfitId}`
-        });
+        if (!categoria) {
+            return res.status(400).json({
+                message: "La categoria indicada no existe"
+            });
+        }
     }
 
-    const categoria = findCategoria(body.categoriaId);
+    if (body.prendas !== undefined) {
+        const prendasValidas = await Promise.all(
+            body.prendas.map((prendaId) => findPrenda(prendaId, userId))
+        );
 
-    if (!categoria) {
-        return res.status(400).json({
-            message: "La categoría seleccionada no existe"
-        });
+        if (prendasValidas.some((prenda) => !prenda)) {
+            return res.status(400).json({
+                message: "Una o más prendas no existen o no pertenecen al usuario"
+            });
+        }
     }
 
-    const prendasValidas = body.prendas.every(
-        (prendaId) => findPrenda(prendaId, userId)
-    );
+    const outfit = await updateOutfit(outfitId, body, userId);
 
-    if (!prendasValidas) {
-        return res.status(400).json({
-            message: "Una o más prendas no existen o no pertenecen al usuario"
-        });
+    if (outfit) {
+        res.status(200).json(outfit);
+        return;
     }
 
-    outfit = updateOutfit(outfitId, body, userId);
-
-    res.status(200).json(outfit);
+    res.status(404).json({
+        message: `No se ha encontrado el outfit con id: ${outfitId}`
+    });
 };
 
 module.exports = {

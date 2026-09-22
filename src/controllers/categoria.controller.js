@@ -1,22 +1,21 @@
 const {
     getCategorias,
-    createCategoria,
     findCategoria,
+    createCategoria,
     deleteCategoria,
     updateCategoria
-} = require("../models/categoria.model");
+} = require("../repositories/categoria.repository");
 
-
-const getCategoriasController = (req, res) => {
-    const categorias = getCategorias();
+const getCategoriasController = async (req, res) => {
+    const categorias = await getCategorias();
 
     res.status(200).json(categorias);
 };
 
-
-const getCategoriaController = (req, res) => {
+const getCategoriaController = async (req, res) => {
     const categoriaId = req.params.id;
-    const categoria = findCategoria(categoriaId);
+
+    const categoria = await findCategoria(categoriaId);
 
     if (categoria) {
         res.status(200).json(categoria);
@@ -24,57 +23,56 @@ const getCategoriaController = (req, res) => {
     }
 
     res.status(404).json({
-        message: `No se ha encontrado la categoría con el id: ${categoriaId}`
+        message: `No se ha encontrado la categoria con id: ${categoriaId}`
     });
 };
 
+const postCategoriaController = async (req, res) => {
+    const { body } = req;
 
-const postCategoriaController = (req, res) => {
-    const { nombre, descripcion } = req.body;
+    await createCategoria(body.nombre, body.descripcion);
 
-    const nuevaCategoria = createCategoria(nombre, descripcion);
-
-    res.status(201).json(nuevaCategoria);
+    res.status(201).json({
+        message: "Categoria creada correctamente"
+    });
 };
 
-
-const deleteCategoriaController = (req, res) => {
+const deleteCategoriaController = async (req, res) => {
     const categoriaId = req.params.id;
 
-    const eliminada = deleteCategoria(categoriaId);
+    const eliminada = await deleteCategoria(categoriaId);
 
-    if (!eliminada) {
+    if (eliminada.deletedCount === 0) {
         return res.status(404).json({
-            message: `No se ha encontrado la categoría con id: ${categoriaId}`
+            message: `No se ha encontrado la categoria con id: ${categoriaId}`
         });
     }
 
     res.status(200).json({
-        message: "Categoría eliminada correctamente"
+        message: "Categoria eliminada correctamente"
     });
 };
 
-
-const putCategoriaController = (req, res) => {
+const putCategoriaController = async (req, res) => {
     const categoriaId = req.params.id;
     const { body } = req;
 
-    const categoria = updateCategoria(categoriaId, body);
+    const categoria = await updateCategoria(categoriaId, body);
 
-    if (!categoria) {
-        return res.status(404).json({
-            message: `No se ha encontrado la categoría con id: ${categoriaId}`
-        });
+    if (categoria) {
+        res.status(200).json(categoria);
+        return;
     }
 
-    res.status(200).json(categoria);
+    res.status(404).json({
+        message: `No se ha encontrado la categoria con id: ${categoriaId}`
+    });
 };
-
 
 module.exports = {
     getCategoriasController,
     getCategoriaController,
     postCategoriaController,
-    deleteCategoriaController,
-    putCategoriaController
+    putCategoriaController,
+    deleteCategoriaController
 };

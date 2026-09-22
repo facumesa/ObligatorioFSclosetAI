@@ -1,5 +1,25 @@
 const mongoose = require("mongoose");
 
+// const connectMongoDB = async () => {
+//     const MONGODB_CONNECTION_STRING = "mongodb+srv://mauronacimento777_db_user:szZ4ag3StueE7sM6@cluster0.fhyhnl1.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0";
+//     const MONGODB_DATABASE_NAME = "";
+//     const MONGODB_CONNECTION_TIMEOUT = process.env.MONGODB_CONNECTION_TIMEOUT;
+
+//     try {
+//         await mongoose.connect(`${MONGODB_CONNECTION_STRING}`,{
+//             serverSelectionTimeoutMS:MONGODB_CONNECTION_TIMEOUT,
+//             dbName: MONGODB_DATABASE_NAME
+//         });
+//         console.log("Conexion a mongo db establecida correctamente");
+//     } catch (error) {
+//         console.error("Ocurrio un error al conectarse a MongoDB", error);
+//     }
+// };
+
+// (async () => {
+//     await connectMongoDB();
+// })()
+
 const connectMongoDB = async () => {
 
     const MONGODB_CONNECTION_STRING = process.env.MONGODB_CONNECTION_STRING;

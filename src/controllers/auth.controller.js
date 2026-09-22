@@ -1,5 +1,5 @@
 const jwt = require("jsonwebtoken");
-const { findUserByUsername } = require("../repositories/user.repository")
+const { findUserByUsername, saveUser } = require("../repositories/user.repository")
 const { isValidPassword } = require("../utils/validatePassword")
 
 const postAuthLogin = async (req, res) => {
@@ -30,13 +30,17 @@ const postAuthSignup = async (req, res) => {
     const { body } = req;
     const { username, name, email, password } = body;
 
-    if (findUserByUsername(username)) {
-        res.status(400).json({
-            message: "Nombre de usuario ya en uso"
-        });
-        return;
-    } else {
-        res.status(201).json({message: "Usuario creado correctamente", id: userId})
+    const user = await findUserByUsername(username);
+
+    if (user) {
+        res.status(400).json({message: "Nombre de usuario ya en uso"});
+    }
+
+    try {
+        await saveUser(name, username, email, password)
+        res.status(201).json({message: "Usuario creado correctamente"})
+    } catch (error) {
+        res.status(500).json({message: "Ocurrió un error"}); 
     }
 
 }

@@ -6,7 +6,11 @@ const userSchema = new mongoose.Schema({
     email:{type: String, required:true, unique:true},
     password:{type: String, required:true},
     plan:{type: String, enum: ["Plus", "Premium"], default: "Plus", required: true},
-    active:{type: Boolean},
-});
+    active:{type: Boolean, default: true},
+},
+{
+    timestamps:true
+}
+);
 
 module.exports = userSchema;

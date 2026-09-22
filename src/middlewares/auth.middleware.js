@@ -14,7 +14,7 @@ const authMiddleWare = (req, res, next) => {
         req.user = verified;
         next();
     } catch (err) {
-        res.status(401).json({ message: 'UnAuthorized - invalid token provided' });
+        res.status(403).json({ message: 'UnAuthorized - invalid token provided' });
     }
 };
 

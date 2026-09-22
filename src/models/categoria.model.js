@@ -1,76 +1,76 @@
-const categorias = [
-    {
-        id: 1,
-        nombre: "Casual",
-        descripcion: "Outfits para uso cotidiano"
-    },
-    {
-        id: 2,
-        nombre: "Formal",
-        descripcion: "Outfits para ocasiones formales"
-    },
-    {
-        id: 3,
-        nombre: "Deportivo",
-        descripcion: "Outfits deportivos o cómodos"
-    },
-    {
-        id: 4,
-        nombre: "Fiesta",
-        descripcion: "Outfits para fiestas y eventos"
-    }
-];
+const mongoose = require("mongoose");
 
-const getCategorias = () => categorias;
+const categoriaSchema = require("./schemas/categoria.schema");
 
-const createCategoria = (nombre, descripcion) => {
-    const lastCategoria = categorias[categorias.length - 1]
-    const newCategoria = {
-        nombre,
-        descripcion: descripcion || null
-    }
-    if (lastCategoria) {
-        newCategoria.id = lastCategoria.id + 1;
-    } else {
-        newCategoria.id = 1;
-    }
+const Categoria = mongoose.model("Categoria", categoriaSchema);
 
-    categorias.push(newCategoria);
-    return newCategoria;
-};
+module.exports = Categoria;
 
-const findCategoria = (id) => {
-    const categoria = categorias.find((categoria) => categoria.id == id)
-    return categoria;
-};
+// const categorias = [
+//     {
+//         id: 1,
+//         nombre: "Casual",
+//         descripcion: "Outfits para uso cotidiano"
+//     },
+//     {
+//         id: 2,
+//         nombre: "Formal",
+//         descripcion: "Outfits para ocasiones formales"
+//     },
+//     {
+//         id: 3,
+//         nombre: "Deportivo",
+//         descripcion: "Outfits deportivos o cómodos"
+//     },
+//     {
+//         id: 4,
+//         nombre: "Fiesta",
+//         descripcion: "Outfits para fiestas y eventos"
+//     }
+// ];
 
-const deleteCategoria = (id) => {
-    const indexToBeDeleted = categorias.findIndex((cat) => cat.id == id);
+// const getCategorias = () => categorias;
 
-    if (indexToBeDeleted === -1) {
-        return false;
-    }
+// const createCategoria = (nombre, descripcion) => {
+//     const lastCategoria = categorias[categorias.length - 1]
+//     const newCategoria = {
+//         nombre,
+//         descripcion: descripcion || null
+//     }
+//     if (lastCategoria) {
+//         newCategoria.id = lastCategoria.id + 1;
+//     } else {
+//         newCategoria.id = 1;
+//     }
 
-    categorias.splice(indexToBeDeleted, 1);
-    return true;
-};
+//     categorias.push(newCategoria);
+//     return newCategoria;
+// };
 
-const updateCategoria = (id, body) => {
-    const index = categorias.findIndex((cat) => cat.id == id);
+// const findCategoria = (id) => {
+//     const categoria = categorias.find((categoria) => categoria.id == id)
+//     return categoria;
+// };
 
-    if (index === -1) {
-        return undefined;
-    }
+// const deleteCategoria = (id) => {
+//     const indexToBeDeleted = categorias.findIndex((cat) => cat.id == id);
 
-    categorias[index] = { ...categorias[index], ...body };
+//     if (indexToBeDeleted === -1) {
+//         return false;
+//     }
 
-    return categorias[index];
-};
+//     categorias.splice(indexToBeDeleted, 1);
+//     return true;
+// };
 
-module.exports = {
-    getCategorias,
-    createCategoria,
-    findCategoria,
-    deleteCategoria,
-    updateCategoria
-};
+// const updateCategoria = (id, body) => {
+//     const index = categorias.findIndex((cat) => cat.id == id);
+
+//     if (index === -1) {
+//         return undefined;
+//     }
+
+//     categorias[index] = { ...categorias[index], ...body };
+
+//     return categorias[index];
+// };
