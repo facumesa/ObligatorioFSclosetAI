@@ -21,7 +21,7 @@ const postAuthLogin = async (req, res) => {
 
     const userId = user._id.toString();
 
-    const token = jwt.sign({ id: userId, username: user.username },
+    const token = jwt.sign({ id: userId, username: user.username, rol:user.rol},
         process.env.AUTH_SECRET_KEY, { expiresIn: '1h' });
     res.json({ token });
 }

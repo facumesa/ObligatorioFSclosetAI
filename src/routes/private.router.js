@@ -25,7 +25,10 @@ const {
     putOutfitController
 } = require("../controllers/outfit.controller")
 
-const payloadMiddleware = require("../middlewares/payload.middleware");
+const { cambiarPlanController } = require("../controllers/user.controller")
+
+const payloadMiddleware = require("../middlewares/payload.middleware")
+const adminMiddleware = require("../middlewares/admin.middleware")
 const prendaValidation = require("./validations/prenda.validation")
 const categoriaValidation = require("./validations/categoria.validation")
 const outfitValidation = require("./validations/outfit.validation")
@@ -36,16 +39,18 @@ router.post("/prendas", payloadMiddleware(prendaValidation) ,postPrendaControlle
 router.delete("/prendas/:id", deletePrendaController);
 router.put("/prendas/:id", putPrendaController);
 
-router.get("/categorias", getCategoriasController);
-router.get("/categorias/:id", getCategoriaController);
-router.post("/categorias", payloadMiddleware(categoriaValidation), postCategoriaController)
-router.delete("/categorias/:id", deleteCategoriaController)
-router.put("/categorias/:id", putCategoriaController)
+router.get("/categorias", adminMiddleware, getCategoriasController);
+router.get("/categorias/:id", adminMiddleware, getCategoriaController);
+router.post("/categorias", adminMiddleware, payloadMiddleware(categoriaValidation), postCategoriaController)
+router.delete("/categorias/:id", adminMiddleware,  deleteCategoriaController)
+router.put("/categorias/:id", adminMiddleware, putCategoriaController)
 
 router.get("/outfits", getOutfitsController);
 router.get("/outfits/:id", getOutfitController);
 router.post("/outfits",payloadMiddleware(outfitValidation),postOutfitController);
 router.delete("/outfits/:id",deleteOutfitController);
 router.put("/outfits/:id", putOutfitController);
+
+router.put("/users/cambioPlan", cambiarPlanController);
 
 module.exports = router;

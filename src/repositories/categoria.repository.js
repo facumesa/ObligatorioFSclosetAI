@@ -1,5 +1,9 @@
 const Categoria = require("../models/categoria.model");
 
+const findCategoriaByName = async (nombre) => {
+    return await Categoria.findOne({nombre:nombre})
+}
+
 const getCategorias = async () => {
     return await Categoria.find();
 };
@@ -21,9 +25,7 @@ const createCategoria = async (nombre, descripcion) => {
 };
 
 const deleteCategoria = async (id) => {
-    return await Categoria.deleteOne({
-        _id: id
-    });
+    return await Categoria.deleteOne({ _id: id });
 };
 
 const updateCategoria = async (id, body) => {
@@ -47,5 +49,6 @@ module.exports = {
     findCategoria,
     createCategoria,
     deleteCategoria,
-    updateCategoria
+    updateCategoria,
+    findCategoriaByName
 };

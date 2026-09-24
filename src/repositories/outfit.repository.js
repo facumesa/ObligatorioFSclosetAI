@@ -60,21 +60,40 @@ const updateOutfit = async (id, body, userId) => {
     return outfit;
 };
 
-const getOutfitsPaginated = async(userId, page = 1, limit = 5) => {
-    const skip = (page -1) * limit;
+const getOutfitsPaginated = async (userId, page = 1, limit = 5, temporada, favorito, categoriaId) => {
+    const skip = (page - 1) * limit;
+
+    const filtros = {
+    userId: userId
+    }
+
+    if (temporada) {
+        filtros.temporada = temporada
+    }
+    if(favorito){
+        filtros.favorito = favorito
+    }
+    if(categoriaId){
+        filtros.categoriaId = categoriaId
+    }
+
 
     const [outfits, total] = await Promise.all([
-        Outfit.find({userId}).skip(skip).limit(limit),
-        Outfit.countDocuments({userId})
+        Outfit.find(filtros).skip(skip).limit(limit),
+        Outfit.countDocuments(filtros)
     ])
 
     return {
-      data: outfits,
-      page,
-      limit,
-      total,
-      totalPages: Math.ceil(total / limit)
+        data: outfits,
+        page,
+        limit,
+        total,
+        totalPages: Math.ceil(total / limit)
     }
+}
+
+const getOutfitsConCategoria = async (categoriaId) => {
+    return await Outfit.find({ categoriaId: categoriaId });
 }
 
 module.exports = {
@@ -83,5 +102,6 @@ module.exports = {
     createOutfit,
     deleteOutfit,
     updateOutfit,
-    getOutfitsPaginated
+    getOutfitsPaginated,
+    getOutfitsConCategoria
 };

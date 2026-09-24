@@ -6,6 +6,8 @@ const {
     updateCategoria
 } = require("../repositories/categoria.repository");
 
+const { getOutfitsConCategoria } = require("../repositories/outfit.repository")
+
 const getCategoriasController = async (req, res) => {
     const categorias = await getCategorias();
 
@@ -40,6 +42,15 @@ const postCategoriaController = async (req, res) => {
 const deleteCategoriaController = async (req, res) => {
     const categoriaId = req.params.id;
 
+    const outfits = await getOutfitsConCategoria(categoriaId);
+
+    if (outfits.length > 0) {
+        const cat = await findCategoria(categoriaId);
+        return res.status(409).json({
+            message: `No se puede borrar la categoría: '${cat.nombre}' ya que esta siendo usada por otros outfits`
+        });
+    }
+
     const eliminada = await deleteCategoria(categoriaId);
 
     if (eliminada.deletedCount === 0) {
@@ -47,6 +58,7 @@ const deleteCategoriaController = async (req, res) => {
             message: `No se ha encontrado la categoria con id: ${categoriaId}`
         });
     }
+
 
     res.status(200).json({
         message: "Categoria eliminada correctamente"
