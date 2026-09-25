@@ -5,6 +5,10 @@ const findUserByUsername = async (username) => {
     return await User.findOne({username:username});
 }
 
+const findUserByEmail = async (email) => {
+    return await User.findOne({email:email})
+}
+
 const saveUser = async (name, username, email, password) => {
     const hashedPassword = await bcrypt.hash(password, 10);
     const newUser = new User({
@@ -41,6 +45,7 @@ module.exports = {
     findUserByUsername,
     saveUser,
     cambiarPlan,
-    findUser
+    findUser,
+    findUserByEmail
 }
 

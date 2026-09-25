@@ -3,7 +3,8 @@ const {
     findCategoria,
     createCategoria,
     deleteCategoria,
-    updateCategoria
+    updateCategoria,
+    findCategoriaByName
 } = require("../repositories/categoria.repository");
 
 const { getOutfitsConCategoria } = require("../repositories/outfit.repository")
@@ -31,6 +32,12 @@ const getCategoriaController = async (req, res) => {
 
 const postCategoriaController = async (req, res) => {
     const { body } = req;
+
+    const cat = await findCategoriaByName(body.nombre)
+
+    if (cat) {
+        return res.status(400).json({ message: "Ya existe una categoria con ese nombre"});
+    }
 
     await createCategoria(body.nombre, body.descripcion);
 
@@ -68,6 +75,19 @@ const deleteCategoriaController = async (req, res) => {
 const putCategoriaController = async (req, res) => {
     const categoriaId = req.params.id;
     const { body } = req;
+
+    if (body.nombre) {
+    const categoriaConMismoNombre = await findCategoriaByName(body.nombre);
+
+    if (
+        categoriaConMismoNombre &&
+        categoriaConMismoNombre._id.toString() !== categoriaId
+    ) {
+        return res.status(400).json({
+            message: "Ya existe otra categoría con ese nombre"
+        });
+    }
+}
 
     const categoria = await updateCategoria(categoriaId, body);
 

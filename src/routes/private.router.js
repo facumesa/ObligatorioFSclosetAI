@@ -29,27 +29,29 @@ const { cambiarPlanController } = require("../controllers/user.controller")
 
 const payloadMiddleware = require("../middlewares/payload.middleware")
 const adminMiddleware = require("../middlewares/admin.middleware")
+const objectIdMiddleware = require("../middlewares/objectId.middleware")
 const prendaValidation = require("./validations/prenda.validation")
 const categoriaValidation = require("./validations/categoria.validation")
-const outfitValidation = require("./validations/outfit.validation")
+const outfitValidation = require("./validations/outfit.validation");
+const { upload } = require("../middlewares/multer.middleware");
 
 router.get("/prendas", getPrendasController);
-router.get("/prendas/:id", getPrendaController);
-router.post("/prendas", payloadMiddleware(prendaValidation) ,postPrendaController);
-router.delete("/prendas/:id", deletePrendaController);
-router.put("/prendas/:id", putPrendaController);
+router.get("/prendas/:id", objectIdMiddleware, getPrendaController);
+router.post("/prendas", upload.single("imagen"), payloadMiddleware(prendaValidation) ,postPrendaController);
+router.delete("/prendas/:id", objectIdMiddleware, deletePrendaController);
+router.put("/prendas/:id", objectIdMiddleware, putPrendaController);
 
 router.get("/categorias", adminMiddleware, getCategoriasController);
-router.get("/categorias/:id", adminMiddleware, getCategoriaController);
+router.get("/categorias/:id", objectIdMiddleware, adminMiddleware, getCategoriaController);
 router.post("/categorias", adminMiddleware, payloadMiddleware(categoriaValidation), postCategoriaController)
-router.delete("/categorias/:id", adminMiddleware,  deleteCategoriaController)
-router.put("/categorias/:id", adminMiddleware, putCategoriaController)
+router.delete("/categorias/:id", objectIdMiddleware, adminMiddleware,  deleteCategoriaController)
+router.put("/categorias/:id", objectIdMiddleware, adminMiddleware, putCategoriaController)
 
 router.get("/outfits", getOutfitsController);
-router.get("/outfits/:id", getOutfitController);
+router.get("/outfits/:id", objectIdMiddleware, getOutfitController);
 router.post("/outfits",payloadMiddleware(outfitValidation),postOutfitController);
-router.delete("/outfits/:id",deleteOutfitController);
-router.put("/outfits/:id", putOutfitController);
+router.delete("/outfits/:id", objectIdMiddleware, deleteOutfitController);
+router.put("/outfits/:id", objectIdMiddleware, putOutfitController);
 
 router.put("/users/cambioPlan", cambiarPlanController);
 
