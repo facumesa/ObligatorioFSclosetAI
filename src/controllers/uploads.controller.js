@@ -1,3 +1,4 @@
+//Controller aislado funcionando
 const cloudinary = require("../config/cloudinary.config");
 const { uploadBufferToCloudinary } = require("../utils/cloudinary.util")
 

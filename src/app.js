@@ -11,6 +11,7 @@ const { generalLimiter } = require("./middlewares/rateLimit.middleware");
 const authMiddleWare = require("./middlewares/auth.middleware");
 const connectMongoDB = require("./models/mongo.client");
 const uploadsRouter = require("./routes/uploads.router");
+const iaRouter = require("./routes/ia.router");
 
 
 
@@ -39,6 +40,9 @@ app.use(authMiddleWare);
 app.use("/v1", privateRouter);
 
 app.use("/v1/uploads", uploadsRouter);
+
+app.use("/v1/ai", iaRouter)
+
 
 const PORT = process.env.PORT;
 app.listen(PORT, () => {

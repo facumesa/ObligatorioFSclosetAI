@@ -27,6 +27,9 @@ const {
 
 const { cambiarPlanController } = require("../controllers/user.controller")
 
+const { generarRecomendacionController } = require("../controllers/recomendacion.controller")
+
+
 const payloadMiddleware = require("../middlewares/payload.middleware")
 const adminMiddleware = require("../middlewares/admin.middleware")
 const objectIdMiddleware = require("../middlewares/objectId.middleware")
@@ -34,6 +37,7 @@ const prendaValidation = require("./validations/prenda.validation")
 const categoriaValidation = require("./validations/categoria.validation")
 const outfitValidation = require("./validations/outfit.validation");
 const { upload } = require("../middlewares/multer.middleware");
+
 
 router.get("/prendas", getPrendasController);
 router.get("/prendas/:id", objectIdMiddleware, getPrendaController);
@@ -54,5 +58,7 @@ router.delete("/outfits/:id", objectIdMiddleware, deleteOutfitController);
 router.put("/outfits/:id", objectIdMiddleware, putOutfitController);
 
 router.put("/users/cambioPlan", cambiarPlanController);
+
+router.post("/recomendaciones", generarRecomendacionController)
 
 module.exports = router;
