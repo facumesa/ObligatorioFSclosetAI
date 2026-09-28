@@ -46,7 +46,7 @@ const postPrendaController = async (req, res) => {
     folder: "prendas",
   });
 
-  await createPrenda(
+  const nuevaPrenda = await createPrenda(
     body.nombre,
     body.tipo,
     body.color,
@@ -59,6 +59,7 @@ const postPrendaController = async (req, res) => {
 
   res.status(201).json({
     message: "Prenda creada correctamente",
+    prenda: nuevaPrenda
   });
 };
 
