@@ -35,23 +35,27 @@ const getPrendaController = async (req, res) => {
 const postPrendaController = async (req, res) => {
   const { body, user } = req;
 
-  if (!req.file) {
-    return res.status(400).json({
-      message: "Debe subir una imagen",
-    });
-  }
+  let imagen = null;
 
-  const result = await uploadBufferToCloudinary(cloudinary, req.file.buffer, {
-    resource_type: "auto",
-    folder: "prendas",
-  });
+  if (req.file) {
+    const result = await uploadBufferToCloudinary(
+      cloudinary,
+      req.file.buffer,
+      {
+        resource_type: "auto",
+        folder: "prendas",
+      }
+    );
+
+    imagen = result.secure_url;
+  }
 
   const nuevaPrenda = await createPrenda(
     body.nombre,
     body.tipo,
     body.color,
     body.temporada,
-    result.secure_url,
+    imagen,
     body.marca,
     body.descripcion,
     user.id,
@@ -62,7 +66,6 @@ const postPrendaController = async (req, res) => {
     prenda: nuevaPrenda
   });
 };
-
 const deletePrendaController = async (req, res) => {
   const prendaId = req.params.id;
   const { id: userId } = req.user;

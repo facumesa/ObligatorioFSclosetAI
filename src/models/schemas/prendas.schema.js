@@ -6,7 +6,7 @@ const prendasSchema = new mongoose.Schema({
     tipo: { type: String, required: true },
     color: { type: String, required: true },
     temporada: { type: String, required: true },
-    imagen: { type: String, required: true },
+    imagen: { type: String, required: false, default: null },
     marca: { type: String },
     descripcion: { type: String }
 },
