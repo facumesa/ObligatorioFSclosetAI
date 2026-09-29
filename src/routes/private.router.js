@@ -29,6 +29,8 @@ const { cambiarPlanController } = require("../controllers/user.controller")
 
 const { generarRecomendacionController } = require("../controllers/recomendacion.controller")
 
+const { obtenerClimaController } = require("../controllers/clima.controller")
+
 
 const payloadMiddleware = require("../middlewares/payload.middleware")
 const adminMiddleware = require("../middlewares/admin.middleware")
@@ -60,5 +62,7 @@ router.put("/outfits/:id", objectIdMiddleware, putOutfitController);
 router.put("/users/cambioPlan", cambiarPlanController);
 
 router.post("/recomendaciones", generarRecomendacionController)
+
+router.get("/clima", obtenerClimaController)
 
 module.exports = router;
