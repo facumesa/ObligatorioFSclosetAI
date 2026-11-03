@@ -10,7 +10,9 @@ const findOutfit = async (id, userId) => {
     return await Outfit.findOne({
         _id: id,
         userId: userId
-    });
+    })
+    .populate("categoriaId", "nombre")
+    .populate("prendas", "nombre tipo color imagen");
 };
 
 const createOutfit = async (
@@ -64,28 +66,29 @@ const getOutfitsPaginated = async (userId, page = 1, limit = 5, temporada, favor
     const skip = (page - 1) * limit;
 
     const filtros = {
-    userId: userId
+        userId: userId
     }
 
     if (temporada) {
         filtros.temporada = temporada
     }
-    if(favorito){
+    if (favorito) {
         filtros.favorito = favorito
     }
-    if(categoriaId){
+    if (categoriaId) {
         filtros.categoriaId = categoriaId
     }
 
 
     const [outfits, total] = await Promise.all([
-    Outfit.find(filtros)
-        .populate("categoriaId", "nombre")
-        .skip(skip)
-        .limit(limit),
+        Outfit.find(filtros)
+            .populate("categoriaId", "nombre")
+            .populate("prendas", "nombre tipo color imagen")
+            .skip(skip)
+            .limit(limit),
 
-    Outfit.countDocuments(filtros)
-]);
+        Outfit.countDocuments(filtros)
+    ]);
 
     return {
         data: outfits,
