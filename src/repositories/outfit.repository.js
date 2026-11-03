@@ -84,6 +84,7 @@ const getOutfitsPaginated = async (userId, page = 1, limit = 5, temporada, favor
         Outfit.find(filtros)
             .populate("categoriaId", "nombre")
             .populate("prendas", "nombre tipo color imagen")
+            .sort({ createdAt: -1, _id: -1 })
             .skip(skip)
             .limit(limit),
 
