@@ -79,9 +79,13 @@ const getOutfitsPaginated = async (userId, page = 1, limit = 5, temporada, favor
 
 
     const [outfits, total] = await Promise.all([
-        Outfit.find(filtros).skip(skip).limit(limit),
-        Outfit.countDocuments(filtros)
-    ])
+    Outfit.find(filtros)
+        .populate("categoriaId", "nombre")
+        .skip(skip)
+        .limit(limit),
+
+    Outfit.countDocuments(filtros)
+]);
 
     return {
         data: outfits,
