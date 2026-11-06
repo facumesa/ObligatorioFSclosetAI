@@ -45,7 +45,7 @@ router.get("/prendas", getPrendasController);
 router.get("/prendas/:id", objectIdMiddleware, getPrendaController);
 router.post("/prendas", upload.single("imagen"), payloadMiddleware(prendaValidation) ,postPrendaController);
 router.delete("/prendas/:id", objectIdMiddleware, deletePrendaController);
-router.put("/prendas/:id", objectIdMiddleware, putPrendaController);
+router.put("/prendas/:id", objectIdMiddleware, upload.single("imagen"), putPrendaController);
 
 router.get("/categorias", getCategoriasController);
 router.get("/categorias/:id", objectIdMiddleware, adminMiddleware, getCategoriaController);

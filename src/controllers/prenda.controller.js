@@ -36,18 +36,16 @@ const postPrendaController = async (req, res) => {
   const { body, user } = req;
 
   let imagen = null;
+  let imagenPublicId = null;
 
   if (req.file) {
-    const result = await uploadBufferToCloudinary(
-      cloudinary,
-      req.file.buffer,
-      {
-        resource_type: "auto",
-        folder: "prendas",
-      }
-    );
+    const result = await uploadBufferToCloudinary(cloudinary, req.file.buffer, {
+      resource_type: "auto",
+      folder: "prendas",
+    });
 
     imagen = result.secure_url;
+    imagenPublicId = result.public_id;
   }
 
   const nuevaPrenda = await createPrenda(
@@ -59,11 +57,12 @@ const postPrendaController = async (req, res) => {
     body.marca,
     body.descripcion,
     user.id,
+    imagenPublicId,
   );
 
   res.status(201).json({
     message: "Prenda creada correctamente",
-    prenda: nuevaPrenda
+    prenda: nuevaPrenda,
   });
 };
 const deletePrendaController = async (req, res) => {
@@ -86,18 +85,103 @@ const deletePrendaController = async (req, res) => {
 const putPrendaController = async (req, res) => {
   const prendaId = req.params.id;
   const { id: userId } = req.user;
-  const { body } = req;
 
-  const prenda = await updatePrenda(prendaId, body, userId);
+  // Buscamos la prenda actual
+  const prendaActual = await findPrenda(prendaId, userId);
 
-  if (prenda) {
-    res.status(200).json(prenda);
-    return;
+  if (!prendaActual) {
+    return res.status(404).json({
+      message: "No se encontró la prenda",
+    });
   }
 
-  res.status(404).json({
-    message: `No se ha encontrado la prenda con id: ${prendaId}`,
+  // Guardamos el identificador de la imagen anterior
+  const imagenAnteriorId = prendaActual.imagenPublicId;
+
+  // Campos que el usuario puede editar
+  const camposPermitidos = [
+    "nombre",
+    "tipo",
+    "color",
+    "temporada",
+    "marca",
+    "descripcion",
+  ];
+
+  const datosActualizar = {};
+
+  camposPermitidos.forEach((campo) => {
+    if (req.body[campo] !== undefined) {
+      datosActualizar[campo] = req.body[campo];
+    }
   });
+
+  let nuevaImagenId = null;
+  let cambiarImagen = false;
+
+  try {
+    if (req.file) {
+      const resultado = await uploadBufferToCloudinary(
+        cloudinary,
+        req.file.buffer,
+        {
+          resource_type: "image",
+          folder: "prendas",
+        },
+      );
+
+      datosActualizar.imagen = resultado.secure_url;
+      datosActualizar.imagenPublicId = resultado.public_id;
+
+      nuevaImagenId = resultado.public_id;
+      cambiarImagen = true;
+    }
+
+    else if (req.body.eliminarImagen === "true") {
+      datosActualizar.imagen = null;
+      datosActualizar.imagenPublicId = null;
+
+      cambiarImagen = true;
+    }
+
+    const prendaActualizada = await updatePrenda(
+      prendaId,
+      datosActualizar,
+      userId,
+    );
+    if (!prendaActualizada) {
+      if (nuevaImagenId) {
+        await cloudinary.uploader.destroy(nuevaImagenId);
+      }
+
+      return res.status(404).json({
+        message: "No se encontró la prenda",
+      });
+    }
+    if (cambiarImagen && imagenAnteriorId) {
+      try {
+        await cloudinary.uploader.destroy(imagenAnteriorId);
+      } catch (error) {
+        console.error("No se pudo eliminar la imagen anterior:", error);
+      }
+    }
+
+    return res.status(200).json(prendaActualizada);
+  } catch (error) {
+    if (nuevaImagenId) {
+      try {
+        await cloudinary.uploader.destroy(nuevaImagenId);
+      } catch (cleanupError) {
+        console.error("No se pudo limpiar la imagen nueva:", cleanupError);
+      }
+    }
+
+    console.error("Error al editar prenda:", error);
+
+    return res.status(500).json({
+      message: "No se pudo actualizar la prenda",
+    });
+  }
 };
 
 module.exports = {
